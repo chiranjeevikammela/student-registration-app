@@ -1,56 +1,100 @@
 import streamlit as st
-import pandas as pd
-from datetime import datetime
 import os
 
-# File to store student data
-FILE_NAME = "student_data.csv"
+# ------------------ PAGE CONFIG ------------------
+st.set_page_config(page_title="Greenfield School", page_icon="🎓", layout="wide")
 
-# Initialize CSV file if not exists
-if not os.path.exists(FILE_NAME):
-    df = pd.DataFrame(columns=["Timestamp", "Name", "Age", "Gender", "Email", "Course", "Contact"])
-    df.to_csv(FILE_NAME, index=False)
+# ------------------ HEADER ------------------
+st.markdown(
+    """
+    <style>
+    .header {
+        background-color: #1a73e8;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+        border-radius: 5px;
+    }
+    .scroll-container {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding: 15px;
+        scroll-behavior: smooth;
+    }
+    .scroll-container img {
+        height: 200px;
+        border-radius: 10px;
+        transition: transform 0.3s;
+    }
+    .scroll-container img:hover {
+        transform: scale(1.05);
+    }
+    .card {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        margin-top: 20px;
+    }
+    footer {
+        background-color: #111827;
+        color: #cbd5e1;
+        text-align: center;
+        padding: 20px;
+        margin-top: 30px;
+        border-radius: 5px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
-# App Title
-st.title("🎓 Student Registration Form")
+# ------------------ PAGE CONTENT ------------------
+st.markdown("<div class='header'>🏫 Greenfield School</div>", unsafe_allow_html=True)
 
-st.markdown("Please fill in the details below to register as a student.")
+st.markdown("### 📚 Welcome to Greenfield School")
+st.write(
+    "Providing quality education and nurturing young minds for a brighter future. "
+    "Our mission is to help students excel academically and personally in a joyful learning environment."
+)
 
-# Form input fields
-with st.form("registration_form", clear_on_submit=True):
-    name = st.text_input("Full Name")
-    age = st.number_input("Age", min_value=15, max_value=60)
-    gender = st.radio("Gender", ["Male", "Female", "Other"])
-    email = st.text_input("Email")
-    course = st.selectbox("Select Course", ["B.Sc Computer Science", "B.Com", "B.A", "MBA", "MCA"])
-    contact = st.text_input("Contact Number")
+# ------------------ IMAGE SCROLLER ------------------
+st.markdown("## 🖼️ School Gallery")
 
-    submit_button = st.form_submit_button(label="Submit")
-
-# Process form submission
-if submit_button:
-    # Read existing data
-    df = pd.read_csv(FILE_NAME)
-    
-    # Check for duplicate (by email)
-    if email in df["Email"].values:
-        st.warning("⚠️ This email is already registered. Please check your details.")
+# Fetch all image paths
+image_folder = "images"
+if not os.path.exists(image_folder):
+    st.warning("⚠️ No 'images' folder found. Please create one and add your school photos.")
+else:
+    image_files = [f for f in os.listdir(image_folder) if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
+    if image_files:
+        html = "<div class='scroll-container'>"
+        for img in image_files:
+            html += f"<img src='images/{img}' alt='{img}'>"
+        html += "</div>"
+        st.markdown(html, unsafe_allow_html=True)
     else:
-        new_data = {
-            "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "Name": name,
-            "Age": age,
-            "Gender": gender,
-            "Email": email,
-            "Course": course,
-            "Contact": contact
-        }
-        df = pd.concat([df, pd.DataFrame([new_data])], ignore_index=True)
-        df.to_csv(FILE_NAME, index=False)
-        st.success(f"✅ Registration successful! Welcome, {name}.")
-        st.balloons()
+        st.info("No images found in the folder.")
 
-# Display Registered Students (optional)
-st.subheader("📋 Registered Students")
-data = pd.read_csv(FILE_NAME)
-st.dataframe(data)
+# ------------------ ABOUT SECTION ------------------
+st.markdown("<div class='card'>", unsafe_allow_html=True)
+st.markdown("### 🎯 About Us")
+st.write(
+    "Greenfield School is known for its holistic approach to education, modern teaching methods, and vibrant campus life. "
+    "We offer a diverse range of academic and extracurricular programs designed to develop leadership and creativity."
+)
+st.markdown("</div>", unsafe_allow_html=True)
+
+# ------------------ CONTACT SECTION ------------------
+st.markdown("<div class='card'>", unsafe_allow_html=True)
+st.markdown("### 📞 Contact Us")
+st.write("📍 Greenfield Road, Hyderabad, Telangana, India")
+st.write("📧 info@greenfieldschool.edu")
+st.write("📞 +91 90000 00000")
+st.markdown("</div>", unsafe_allow_html=True)
+
+# ------------------ FOOTER ------------------
+st.markdown("<footer>© 2025 Greenfield School. All Rights Reserved.</footer>", unsafe_allow_html=True)
